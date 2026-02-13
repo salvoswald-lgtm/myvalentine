@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Valentine</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe4ec, #e0f7f4);
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 40px 60px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      color: #d46a92;
+      margin-bottom: 30px;
+      font-weight: 500;
+    }
+
+    .buttons {
+      position: relative;
+      height: 160px;
+    }
+
+    button {
+      border: none;
+      padding: 12px 24px;
+      margin: 10px;
+      font-size: 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s, font-size 0.2s;
+    }
+
+    #yesBtn {
+      background: #a8e6cf;
+      color: #2f5d50;
+      position: relative;
+      z-index: 2;
+    }
+
+    #noBtn {
+      background: #ffd3e0;
+      color: #7a3e55;
+      position: absolute;
+      z-index: 1;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .yay {
+      font-size: 40px;
+      color: #d46a92;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="main">
+    <h1>💗 Farina Maria Teresa, will you be my Valentine? 💗</h1>
+    <div class="buttons" id="buttonArea">
+      <button id="yesBtn">Yes 💘</button>
+      <button id="noBtn">No 💔</button>
+    </div>
+  </div>
+
+  <div class="container hidden" id="yayScreen">
+    <div class="yay">YAY! Good choice 💖</div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const main = document.getElementById('main');
+    const yayScreen = document.getElementById('yayScreen');
+    const area = document.getElementById('buttonArea');
+
+    let yesScale = 1;
+
+    function isOverlapping(x, y) {
+      const yesRect = yesBtn.getBoundingClientRect();
+      const noRect = {
+        left: x,
+        top: y,
+        right: x + noBtn.offsetWidth,
+        bottom: y + noBtn.offsetHeight
+      };
+
+      return !(
+        noRect.right < yesRect.left ||
+        noRect.left > yesRect.right ||
+        noRect.bottom < yesRect.top ||
+        noRect.top > yesRect.bottom
+      );
+    }
+
+    function moveNoButton() {
+      const areaRect = area.getBoundingClientRect();
+      let x, y, attempts = 0;
+
+      do {
+        x = Math.random() * (areaRect.width - noBtn.offsetWidth);
+        y = Math.random() * (areaRect.height - noBtn.offsetHeight);
+        attempts++;
+      } while (isOverlapping(areaRect.left + x, areaRect.top + y) && attempts < 20);
+
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = y + 'px';
+
+      yesScale += 0.2;
+      yesBtn.style.transform = `scale(${yesScale})`;
+    }
+
+    noBtn.addEventListener('mouseenter', moveNoButton);
+
+    // also move if mouse gets close
+    document.addEventListener('mousemove', (e) => {
+      const rect = noBtn.getBoundingClientRect();
+      const dx = e.clientX - (rect.left + rect.width / 2);
+      const dy = e.clientY - (rect.top + rect.height / 2);
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < 120) {
+        moveNoButton();
+      }
+    });
+
+    yesBtn.addEventListener('click', () => {
+      main.classList.add('hidden');
+      yayScreen.classList.remove('hidden');
+    });
+
+    moveNoButton();
+  </script>
+</body>
+</html>
